@@ -1,0 +1,80 @@
+{
+  "cv": "RepeatedKFold(5x5, seed=42)",
+  "n_samples": 125,
+  "n_oof": 625,
+  "mae": 5.519,
+  "mae_95ci": [
+    5.217,
+    5.837
+  ],
+  "rmse": 6.827,
+  "r2": 0.494,
+  "bias": -0.22,
+  "spearman": 0.691,
+  "pearson": 0.704,
+  "baseline_mae": 8.086,
+  "global_importance": [
+    {
+      "key": "cx3cr1_cd27_pos_pct",
+      "label_zh": "CX3CR1⁻CD27⁺",
+      "label_en": "CX3CR1⁻CD27⁺",
+      "mean_abs_shap": 3.9058
+    },
+    {
+      "key": "cd8_central_memory_pct",
+      "label_zh": "CD8⁺ 中央记忆 T 细胞",
+      "label_en": "CD8⁺ Central Memory T Cells",
+      "mean_abs_shap": 3.4009
+    },
+    {
+      "key": "cd8_t_cells_abs",
+      "label_zh": "CD8⁺ T 细胞绝对计数",
+      "label_en": "Absolute Count of CD8⁺ T Cells",
+      "mean_abs_shap": 1.9157
+    },
+    {
+      "key": "cd4_cd278_pct",
+      "label_zh": "CD4⁺CD278⁺",
+      "label_en": "CD4⁺CD278⁺",
+      "mean_abs_shap": 1.5391
+    },
+    {
+      "key": "cd4_activated_effector_memory_pct",
+      "label_zh": "CD4⁺ 活化效应记忆 T 细胞",
+      "label_en": "CD4⁺ Activated Effector Memory T Cells",
+      "mean_abs_shap": 1.0671
+    },
+    {
+      "key": "cd8_cxcr5_pct",
+      "label_zh": "CD8⁺CXCR5⁺",
+      "label_en": "CD8⁺CXCR5⁺",
+      "mean_abs_shap": 0.9544
+    },
+    {
+      "key": "classical_monocytes_pct",
+      "label_zh": "经典单核细胞",
+      "label_en": "Classical Monocytes",
+      "mean_abs_shap": 0.859
+    },
+    {
+      "key": "monocyte_like_myeloid_pct",
+      "label_zh": "单核样髓系细胞",
+      "label_en": "Monocyte-like Myeloid Cells",
+      "mean_abs_shap": 0.6339
+    },
+    {
+      "key": "cd8_naive_pct",
+      "label_zh": "CD8⁺ 纯真 T 细胞",
+      "label_en": "CD8⁺ Naive T Cells",
+      "mean_abs_shap": 0.4645
+    },
+    {
+      "key": "cd8_cd122_pct",
+      "label_zh": "CD8⁺CD122⁺",
+      "label_en": "CD8⁺CD122⁺",
+      "mean_abs_shap": 0.261
+    }
+  ],
+  "explanation_additivity_max_error": 0.0,
+  "explanation_base_value": 37.462
+}

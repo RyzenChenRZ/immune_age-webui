@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.env
+.env.*
+!.env.example
+
+# Tests / tooling
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Sensitive raw data: never commit
+data/private/
+data/immune_age_deidentified.csv
+
+# Local artifacts / temporary files
+artifacts/*.tmp
+artifacts/figures/*.tmp
+*.log
+
+# Browser tool artifacts
+.playwright-mcp/

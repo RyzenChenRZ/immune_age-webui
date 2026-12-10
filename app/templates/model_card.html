@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+{% block title %}模型卡 | Model Card{% endblock %}
+
+{% block content %}
+<section class="hero hero-compact">
+  <div class="hero-copy">
+    <span class="eyebrow">
+      <span class="eyebrow-dot" aria-hidden="true"></span>
+      <span class="lang-zh">模型卡 · v{{ model.version }}</span>
+      <span class="lang-en">Model card · v{{ model.version }}</span>
+    </span>
+    <h1>
+      <span class="lang-zh">模型卡与适用边界</span>
+      <span class="lang-en">Model card and limitations</span>
+    </h1>
+    <p class="hero-lead">
+      <span class="lang-zh">这份页面说明模型用什么数据训练、性能如何、适合谁使用，以及哪些结论不能从中得出。</span>
+      <span class="lang-en">This page documents the training data, performance, intended use and the conclusions the model cannot support.</span>
+    </p>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="metric-grid">
+    <div class="metric-card">
+      <span class="metric-label">MAE</span>
+      <strong>{{ metrics.mae|fmt1 }}<small> <span class="lang-zh">岁</span><span class="lang-en">y</span></small></strong>
+      <span class="metric-note">95% CI {{ metrics.mae_95ci[0]|fmt1 }}–{{ metrics.mae_95ci[1]|fmt1 }}</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-label">R²</span>
+      <strong>{{ metrics.r2|fmt2 }}</strong>
+      <span class="metric-note"><span class="lang-zh">out-of-fold</span><span class="lang-en">out-of-fold</span></span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-label">90% <span class="lang-zh">覆盖 / 宽度</span><span class="lang-en">coverage / width</span></span>
+      <strong>{{ (conformal.coverage_90 * 100)|fmt1 }}<small>%</small></strong>
+      <span class="metric-note">{{ conformal.mean_width_90|fmt1 }} <span class="lang-zh">岁</span><span class="lang-en">years</span></span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-label"><span class="lang-zh">样本</span><span class="lang-en">Samples</span></span>
+      <strong>{{ metrics.n_samples }}</strong>
+      <span class="metric-note">{{ meta.age_range.min|fmt0 }}–{{ meta.age_range.max|fmt0 }} <span class="lang-zh">岁</span><span class="lang-en">years</span></span>
+    </div>
+  </div>
+  <p class="section-footnote">
+    <span class="lang-zh">{{ metrics.cv }}；{{ metrics.n_oof }} 个 out-of-fold 预测。90% 区间同时给出嵌套校准覆盖率 {{ (conformal.nested_coverage_90 * 100)|fmt1 }}%。</span>
+    <span class="lang-en">{{ metrics.cv }}; {{ metrics.n_oof }} out-of-fold predictions. Nested calibration coverage for the 90% interval is {{ (conformal.nested_coverage_90 * 100)|fmt1 }}%.</span>
+  </p>
+</section>
+
+<section class="section-block">
+  <div class="section-heading">
+    <span class="eyebrow"><span class="eyebrow-dot"></span><span class="lang-zh">数据与用途</span><span class="lang-en">Data and intended use</span></span>
+    <h2><span class="lang-zh">模型从哪里来</span><span class="lang-en">Where the model comes from</span></h2>
+  </div>
+  <div class="two-col">
+    <div class="prose-card">
+      <h3><span class="lang-zh">预期用途</span><span class="lang-en">Intended use</span></h3>
+      <p>
+        <span class="lang-zh">{{ meta.intended_use.zh }}</span>
+        <span class="lang-en">{{ meta.intended_use.en }}</span>
+      </p>
+      <p>
+        <span class="lang-zh">可选的实龄输入仅用于计算免疫年龄加速；模型本身只接收 10 项淋巴细胞亚群指标。</span>
+        <span class="lang-en">The optional chronological age is used only to calculate acceleration; the model itself consumes only the ten lymphocyte subset markers.</span>
+      </p>
+    </div>
+    <div class="prose-card">
+      <h3><span class="lang-zh">数据来源</span><span class="lang-en">Data provenance</span></h3>
+      <p>
+        <span class="lang-zh">单中心健康成人外周血淋巴细胞亚群数据；原始数据含直接标识符，已在进入建模前移除姓名、日期、序号，并打乱行顺序、重新分配研究编号。</span>
+        <span class="lang-en">Single-centre peripheral blood lymphocyte subset data from healthy adults. Direct identifiers (name, date, serial number) were removed before modelling; rows were shuffled and re-assigned research IDs.</span>
+      </p>
+      <p class="muted">
+        <span class="lang-zh">去标识化数据仍可能因年龄和稀有检验组合而存在间接识别风险，外部分享前请按伦理审批执行。</span>
+        <span class="lang-en">De-identified data can still be indirectly identifying in small cohorts; follow the ethics approval before sharing externally.</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<section id="method" class="section-block">
+  <div class="section-heading">
+    <span class="eyebrow"><span class="eyebrow-dot"></span><span class="lang-zh">方法</span><span class="lang-en">Method</span></span>
+    <h2><span class="lang-zh">模型如何工作</span><span class="lang-en">How the model works</span></h2>
+  </div>
+  <div class="method-grid">
+    <article class="method-card">
+      <span class="step-index">01</span>
+      <h3><span class="lang-zh">固定 10 项指标</span><span class="lang-en">Ten fixed markers</span></h3>
+      <p>
+        <span class="lang-zh">面板经 bootstrap Lasso 稳定性选择与嵌套 CV 审计；折内重新选择反而变差，因此冻结原 10 项，保持输入负担和结果可比性。</span>
+        <span class="lang-en">The panel was challenged with bootstrap Lasso stability selection and nested CV; re-selection inside folds performed worse, so the original ten markers are frozen for usability and comparability.</span>
+      </p>
+    </article>
+    <article class="method-card">
+      <span class="step-index">02</span>
+      <h3><span class="lang-zh">高斯过程 + 共形区间</span><span class="lang-en">Gaussian process + conformal intervals</span></h3>
+      <p>
+        <span class="lang-zh">高斯过程使用各向同性 RBF 核与白噪声；80%/90% 区间由交叉验证残差校准。当前 90% 区间约 ±{{ conformal.q90|fmt1 }} 岁，这是诚实的个体不确定性。</span>
+        <span class="lang-en">A Gaussian process with an isotropic RBF kernel and white noise; 80%/90% intervals are calibrated from cross-validation residuals. The current 90% interval is about ±{{ conformal.q90|fmt1 }} years.</span>
+      </p>
+    </article>
+    <article class="method-card">
+      <span class="step-index">03</span>
+      <h3><span class="lang-zh">Shapley 逐年解释</span><span class="lang-en">Exact Shapley in years</span></h3>
+      <p>
+        <span class="lang-zh">每个请求都计算精确的 Shapley 贡献，满足“基线 + 各项贡献 = 预测值”。展示原始检验值和逐年影响，而不是 z-score。</span>
+        <span class="lang-en">Each request computes exact Shapley contributions satisfying baseline + contributions = prediction. Raw lab values and year-scale effects are shown, not z-scores.</span>
+      </p>
+    </article>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="section-heading">
+    <span class="eyebrow"><span class="eyebrow-dot"></span><span class="lang-zh">输入面板</span><span class="lang-en">Input panel</span></span>
+    <h2><span class="lang-zh">10 项指标与训练分布</span><span class="lang-en">Ten markers and their training distributions</span></h2>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th><span class="lang-zh">指标</span><span class="lang-en">Marker</span></th>
+          <th><span class="lang-zh">单位</span><span class="lang-en">Unit</span></th>
+          <th>p5</th>
+          <th><span class="lang-zh">中位数</span><span class="lang-en">Median</span></th>
+          <th>p95</th>
+          <th><span class="lang-zh">硬边界</span><span class="lang-en">Hard bounds</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in features %}
+        <tr>
+          <td>
+            <span class="lang-zh">{{ f.label_zh }}</span><span class="lang-en">{{ f.label_en }}</span>
+            <code class="key">{{ f.key }}</code>
+          </td>
+          <td>{{ f.unit }}</td>
+          <td>{{ f.p05|fmt1 }}</td>
+          <td>{{ f.median|fmt1 }}</td>
+          <td>{{ f.p95|fmt1 }}</td>
+          <td>{{ f.hard_min|fmt1 }}–{{ f.hard_max|fmt1 }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="section-footnote">
+    <span class="lang-zh">百分比指标的母门（淋巴细胞 / CD4⁺ / CD8⁺ / 单核细胞 / 白细胞）以实验室原始报告为准。</span>
+    <span class="lang-en">The parent gate for percentages (lymphocytes / CD4⁺ / CD8⁺ / monocytes / leukocytes) follows the original lab report.</span>
+  </p>
+</section>
+
+<section class="section-block">
+  <div class="section-heading">
+    <span class="eyebrow"><span class="eyebrow-dot"></span><span class="lang-zh">全局解释</span><span class="lang-en">Global explanation</span></span>
+    <h2><span class="lang-zh">哪些指标平均影响最大</span><span class="lang-en">Which markers matter most on average</span></h2>
+  </div>
+  <div class="importance-list">
+    {% set max_imp = metrics.global_importance|map(attribute='mean_abs_shap')|max %}
+    {% for item in metrics.global_importance %}
+    <div class="importance-row">
+      <div class="importance-label">
+        <span class="lang-zh">{{ item.label_zh }}</span><span class="lang-en">{{ item.label_en }}</span>
+      </div>
+      <progress class="importance-bar" value="{{ item.mean_abs_shap }}" max="{{ max_imp }}"></progress>
+      <span class="importance-value">{{ item.mean_abs_shap|fmt2 }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  <p class="section-footnote">
+    <span class="lang-zh">平均 |Shapley|，单位为年。全局重要性描述模型行为，不代表生物学因果。</span>
+    <span class="lang-en">Mean |Shapley| in years. Global importance describes model behaviour, not biological causation.</span>
+  </p>
+</section>
+
+{% if figures %}
+<section class="section-block">
+  <div class="section-heading">
+    <span class="eyebrow"><span class="eyebrow-dot"></span><span class="lang-zh">诊断图</span><span class="lang-en">Diagnostics</span></span>
+    <h2><span class="lang-zh">重复交叉验证的表现</span><span class="lang-en">Repeated cross-validation diagnostics</span></h2>
+  </div>
+  <div class="figure-grid">
+    {% if 'actual_vs_predicted.png' in figures %}
+    <figure class="figure-card">
+      <img src="/model-assets/actual_vs_predicted.png" alt="Predicted versus actual age under repeated cross-validation" loading="lazy" />
+      <figcaption><span class="lang-zh">预测值 vs 实际值</span><span class="lang-en">Predicted vs actual</span></figcaption>
+    </figure>
+    {% endif %}
+    {% if 'residuals.png' in figures %}
+    <figure class="figure-card">
+      <img src="/model-assets/residuals.png" alt="Residuals versus predicted age" loading="lazy" />
+      <figcaption><span class="lang-zh">残差图</span><span class="lang-en">Residuals</span></figcaption>
+    </figure>
+    {% endif %}
+    {% if 'shap_importance.png' in figures %}
+    <figure class="figure-card figure-wide">
+      <img src="/model-assets/shap_importance.png" alt="Global SHAP feature importance" loading="lazy" />
+      <figcaption><span class="lang-zh">全局 SHAP 重要性</span><span class="lang-en">Global SHAP importance</span></figcaption>
+    </figure>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+<section id="faq" class="section-block faq-block">
+  <div class="section-heading">
+    <span class="eyebrow"><span class="eyebrow-dot"></span><span class="lang-zh">常见问题</span><span class="lang-en">FAQ</span></span>
+    <h2><span class="lang-zh">关于结果，你可能想知道</span><span class="lang-en">What the result does and does not mean</span></h2>
+  </div>
+  <div class="faq-list">
+    <details>
+      <summary><span class="lang-zh">“免疫年龄”是什么？</span><span class="lang-en">What is “immune age”?</span></summary>
+      <p>
+        <span class="lang-zh">这里指用淋巴细胞亚群预测的实际年龄。它不是一个已经临床验证的生物学年龄指标；只有与实际年龄比较时，才产生“加速”这一研究性描述。</span>
+        <span class="lang-en">Here it is the chronological age predicted from lymphocyte subsets. It is not a clinically validated biological-age biomarker; “acceleration” is only a research description relative to actual age.</span>
+      </p>
+    </details>
+    <details>
+      <summary><span class="lang-zh">为什么区间这么宽？</span><span class="lang-en">Why is the interval so wide?</span></summary>
+      <p>
+        <span class="lang-zh">免疫指标与年龄的关系存在大量个体差异，且训练集只有 {{ metrics.n_samples }} 人、来自单中心。90% 区间约 ±{{ conformal.q90|fmt1 }} 岁，是对不确定性的诚实表达，不是模型故障。</span>
+        <span class="lang-en">Immune markers vary substantially between individuals, and the training set has only {{ metrics.n_samples }} people from one centre. The 90% interval is about ±{{ conformal.q90|fmt1 }} years; that is honest uncertainty, not a bug.</span>
+      </p>
+    </details>
+    <details>
+      <summary><span class="lang-zh">输入超出训练范围会怎样？</span><span class="lang-en">What if a value is outside the training range?</span></summary>
+      <p>
+        <span class="lang-zh">系统会给出“超出常见范围”或“外推”提示，并降低可靠性等级。极端值会被硬边界拒绝；仍可预测的值请谨慎解读。</span>
+        <span class="lang-en">The app flags values outside the typical range or predictions outside the training age range and lowers reliability. Extreme values are rejected by hard bounds; interpret remaining predictions cautiously.</span>
+      </p>
+    </details>
+    <details>
+      <summary><span class="lang-zh">我的数据会被保存吗？</span><span class="lang-en">Is my input stored?</span></summary>
+      <p>
+        <span class="lang-zh">不会。输入只在本次请求的内存中用于预测；应用不写数据库、不记录表单值。主题和语言偏好只保存在浏览器本地。</span>
+        <span class="lang-en">No. Inputs are used only in memory for this request; the app has no database and does not log form values. Theme and language preferences stay in your browser.</span>
+      </p>
+    </details>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="section-heading">
+    <span class="eyebrow"><span class="eyebrow-dot"></span><span class="lang-zh">局限与边界</span><span class="lang-en">Limitations</span></span>
+    <h2><span class="lang-zh">不要从这个模型推断什么</span><span class="lang-en">What not to infer</span></h2>
+  </div>
+  <ul class="limitation-list">
+    {% for item in meta.limitations.zh %}
+    <li><span class="lang-zh">{{ item }}</span><span class="lang-en">{{ meta.limitations.en[loop.index0] }}</span></li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="section-block disclaimer-block">
+  <p>{{ meta.disclaimers.zh }}</p>
+  <p class="lang-en">{{ meta.disclaimers.en }}</p>
+  <p class="muted">
+    <span class="lang-zh">模型版本 v{{ model.version }} · 训练时间 {{ model.trained_at[:10] }} · {{ model.n_samples }} 例。</span>
+    <span class="lang-en">Model v{{ model.version }} · trained {{ model.trained_at[:10] }} · n={{ model.n_samples }}.</span>
+  </p>
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+{
+  "features": {
+    "cd8_t_cells_abs": 800.0,
+    "cd8_naive_pct": 10.0,
+    "cd8_central_memory_pct": 20.0,
+    "cd4_activated_effector_memory_pct": 3.0,
+    "cd8_cd122_pct": 0.1,
+    "cx3cr1_cd27_pos_pct": 30.0,
+    "cd4_cd278_pct": 10.0,
+    "cd8_cxcr5_pct": 2.0,
+    "classical_monocytes_pct": 5.0,
+    "monocyte_like_myeloid_pct": 0.5
+  },
+  "chronological_age": 50,
+  "locale": "zh"
+}

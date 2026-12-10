@@ -1,0 +1,15 @@
+{
+  "method": "CV+ conformal, absolute out-of-fold residuals",
+  "q80": 8.769,
+  "q90": 10.88,
+  "q95": 13.071,
+  "coverage_80": 0.8,
+  "coverage_90": 0.899,
+  "coverage_95": 0.949,
+  "mean_width_80": 17.538,
+  "mean_width_90": 21.76,
+  "mean_width_95": 26.142,
+  "nested_coverage_90": 0.914,
+  "nested_mean_width_90": 23.375,
+  "nested_n": 625
+}

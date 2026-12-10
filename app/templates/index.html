@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+{% block title %}免疫年龄预测 | Immune Age Prediction{% endblock %}
+
+{% block content %}
+<section class="hero hero-calculator">
+  <div class="hero-copy">
+    <span class="eyebrow">
+      <span class="eyebrow-dot" aria-hidden="true"></span>
+      <span class="lang-zh">研究性免疫年龄估计</span>
+      <span class="lang-en">Research-grade immune age estimate</span>
+    </span>
+    <h1>
+      <span class="lang-zh">免疫年龄预测</span>
+      <span class="lang-en">Immune age prediction</span>
+    </h1>
+    <p class="hero-lead">
+      <span class="lang-zh">输入 10 项外周血淋巴细胞亚群指标，查看免疫年龄、参考区间和实际年龄对比。</span>
+      <span class="lang-en">Enter ten peripheral blood lymphocyte subset measurements to see an immune-age estimate and reference interval.</span>
+    </p>
+    <div class="hero-meta">
+      <span><strong>10</strong> <span class="lang-zh">项指标</span><span class="lang-en">markers</span></span>
+      <span><strong>{{ metrics.n_samples }}</strong> <span class="lang-zh">名健康成人</span><span class="lang-en">healthy adults</span></span>
+      <span><strong>{{ age_range.min|fmt0 }}–{{ age_range.max|fmt0 }}</strong> <span class="lang-zh">岁</span><span class="lang-en">years</span></span>
+      <a class="hero-link" href="/model-card">
+        <span class="lang-zh">模型说明 →</span><span class="lang-en">Model details →</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<div class="layout">
+  <section class="card form-card" aria-labelledby="form-title">
+    <div class="card-heading">
+      <div class="section-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M4 5h16M4 12h16M4 19h10" /><circle cx="19" cy="19" r="2.2" />
+        </svg>
+      </div>
+      <div>
+        <h2 id="form-title"><span class="lang-zh">输入指标</span><span class="lang-en">Input measurements</span></h2>
+        <p>
+          <span class="lang-zh">按实验室报告填写。百分比指标请保持原始门控口径。</span>
+          <span class="lang-en">Use values from the lab report. Keep the original gating for percentages.</span>
+        </p>
+      </div>
+    </div>
+
+    <form id="predictionForm" novalidate>
+      <div class="age-row">
+        <div>
+          <label class="field-label" for="chronologicalAge">
+            <span class="lang-zh">实际年龄 <span class="optional">可选</span></span>
+            <span class="lang-en">Chronological age <span class="optional">optional</span></span>
+          </label>
+          <p class="field-hint">
+            <span class="lang-zh">填写后可计算“免疫年龄加速”；不会输入模型。</span>
+            <span class="lang-en">Used only to calculate immune-age acceleration; not a model input.</span>
+          </p>
+        </div>
+        <div class="input-shell age-shell">
+          <input id="chronologicalAge" name="chronological_age" type="number" min="18" max="100" step="1"
+                 inputmode="numeric" autocomplete="off" />
+          <span class="input-unit"><span class="lang-zh">岁</span><span class="lang-en">y</span></span>
+        </div>
+      </div>
+
+      {% for group in groups %}
+      <fieldset class="input-group">
+        <legend>
+          <span class="legend-index">{{ "%02d"|format(loop.index) }}</span>
+          <span class="lang-zh">{{ group.label_zh }}</span>
+          <span class="lang-en">{{ group.label_en }}</span>
+        </legend>
+        <div class="field-grid">
+          {% for f in group.features %}
+          <div class="field" data-field="{{ f.key }}">
+            <label class="field-label" for="input-{{ f.key }}">
+              <span class="lang-zh">{{ f.label_zh }}</span>
+              <span class="lang-en">{{ f.label_en }}</span>
+            </label>
+            <div class="input-shell">
+              <input
+                id="input-{{ f.key }}"
+                name="{{ f.key }}"
+                type="number"
+                inputmode="decimal"
+                step="{{ f.step }}"
+                min="{{ f.hard_min }}"
+                max="{{ f.hard_max }}"
+                required
+                autocomplete="off"
+                data-key="{{ f.key }}"
+                data-label-zh="{{ f.label_zh }}"
+                data-label-en="{{ f.label_en }}"
+                data-unit="{{ f.unit }}"
+                data-hard-min="{{ f.hard_min }}"
+                data-hard-max="{{ f.hard_max }}"
+                data-allow-zero="{{ 'true' if f.allow_zero else 'false' }}"
+                data-median="{{ f.median }}"
+                data-example="{{ demo.input[f.key] }}"
+                data-p01="{{ f.p01 }}"
+                data-p99="{{ f.p99 }}"
+                aria-describedby="hint-{{ f.key }} error-{{ f.key }}"
+              />
+              <span class="input-unit">{{ f.unit }}</span>
+            </div>
+            <p class="field-hint" id="hint-{{ f.key }}">
+              <span class="lang-zh">队列中位数 {{ f.median|fmt1 }} · p5–p95 {{ f.p05|fmt1 }}–{{ f.p95|fmt1 }}</span>
+              <span class="lang-en">Cohort median {{ f.median|fmt1 }} · p5–p95 {{ f.p05|fmt1 }}–{{ f.p95|fmt1 }}</span>
+            </p>
+            <p class="field-error" id="error-{{ f.key }}" hidden></p>
+          </div>
+          {% endfor %}
+        </div>
+      </fieldset>
+      {% endfor %}
+
+      <div id="formError" class="form-error" role="alert" hidden></div>
+
+      <div class="form-actions">
+        <button id="demoButton" class="btn btn-ghost" type="button">
+          <span class="lang-zh">填入示例</span><span class="lang-en">Use example</span>
+        </button>
+        <button id="resetButton" class="btn btn-ghost" type="reset">
+          <span class="lang-zh">清空</span><span class="lang-en">Clear</span>
+        </button>
+        <button id="submitButton" class="btn btn-primary" type="submit">
+          <span class="btn-spinner" aria-hidden="true"></span>
+          <span class="btn-label lang-zh">预测免疫年龄</span>
+          <span class="btn-label lang-en">Estimate immune age</span>
+        </button>
+      </div>
+    </form>
+
+    <noscript>
+      <p class="form-error">本页面需要 JavaScript 才能完成预测。请启用 JavaScript 或使用 API。<br />JavaScript is required for this page. Enable it or use the API.</p>
+    </noscript>
+
+    <p class="form-footnote">
+      <span class="lang-zh">示例为合成 profile，仅用于演示，不是真实患者。原始数据经去标识化处理。</span>
+      <span class="lang-en">The example is a synthetic profile for demonstration only, not a real patient. Training data are de-identified.</span>
+    </p>
+  </section>
+
+  <aside class="card result-card" id="resultCard" aria-live="polite">
+    <div id="resultEmpty" class="result-empty">
+      <div class="empty-icon" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="24" cy="24" r="17" stroke-dasharray="3 5" />
+          <path d="M24 15v18M17 24h14" />
+        </svg>
+      </div>
+      <h2><span class="lang-zh">等待输入</span><span class="lang-en">Waiting for input</span></h2>
+      <p>
+        <span class="lang-zh">填写左侧指标后，这里会显示免疫年龄、参考区间、实际年龄对比和逐项贡献。</span>
+        <span class="lang-en">Enter the measurements to see the estimate, reference interval, age comparison and per-marker contributions.</span>
+      </p>
+      <div class="empty-list">
+        <span><span class="lang-zh">免疫年龄 + 80%/90% 区间</span><span class="lang-en">Immune age + 80%/90% intervals</span></span>
+        <span><span class="lang-zh">实际年龄加速</span><span class="lang-en">Acceleration vs actual age</span></span>
+        <span><span class="lang-zh">精确 Shapley 逐年贡献</span><span class="lang-en">Exact Shapley contributions in years</span></span>
+      </div>
+    </div>
+
+    <div id="resultContent" hidden>
+      <div class="result-top">
+        <div>
+          <p class="eyebrow"><span class="lang-zh">估计免疫年龄</span><span class="lang-en">Estimated immune age</span></p>
+          <div class="age-line">
+            <span id="predictedAge">—</span>
+            <span class="age-unit"><span class="lang-zh">岁</span><span class="lang-en">years</span></span>
+          </div>
+        </div>
+        <span id="reliabilityBadge" class="badge badge-neutral">—</span>
+      </div>
+
+      <p class="interval-line">
+        <span class="interval-label"><span class="lang-zh">80% 参考范围</span><span class="lang-en">80% reference interval</span></span>
+        <strong id="interval80">—</strong>
+      </p>
+      <p class="interval-sub">
+        <span class="lang-zh">90% 范围</span><span class="lang-en">90% interval</span>
+        <span id="interval90">—</span>
+        <span class="dot-sep" aria-hidden="true">·</span>
+        <span class="lang-zh">区间越窄，估计越稳定</span>
+        <span class="lang-en">Narrower intervals indicate a more stable estimate</span>
+      </p>
+
+      <div class="gauge-wrap">
+        <svg id="ageGauge" viewBox="0 0 420 150" role="img" aria-label="Age scale"></svg>
+      </div>
+
+      <div id="resultWarning" class="warning" hidden></div>
+
+      <div id="accelerationBlock" class="acceleration" hidden>
+        <div class="accel-item">
+          <span class="meta-label"><span class="lang-zh">实际年龄</span><span class="lang-en">Actual age</span></span>
+          <strong id="chronoDisplay">—</strong>
+        </div>
+        <div class="accel-item">
+          <span class="meta-label"><span class="lang-zh">免疫年龄加速</span><span class="lang-en">Immune-age acceleration</span></span>
+          <strong id="deltaValue">—</strong>
+        </div>
+        <p id="deltaStatus" class="delta-status"></p>
+      </div>
+
+      <div class="result-actions">
+        <button id="printButton" class="btn btn-ghost btn-small" type="button">
+          <span class="lang-zh">打印 / 保存 PDF</span><span class="lang-en">Print / Save PDF</span>
+        </button>
+        <button id="downloadButton" class="btn btn-ghost btn-small" type="button">
+          <span class="lang-zh">下载 JSON</span><span class="lang-en">Download JSON</span>
+        </button>
+      </div>
+      <p class="model-line">
+        <span class="lang-zh">模型 v{{ model.version }} · {{ model.n_samples }} 例 · </span>
+        <span class="lang-en">Model v{{ model.version }} · n={{ model.n_samples }} · </span>
+        <a href="/model-card"><span class="lang-zh">查看模型卡</span><span class="lang-en">View model card</span></a>
+      </p>
+    </div>
+  </aside>
+</div>
+
+<details id="explanationSection" class="card explanation-card" hidden>
+  <summary class="details-summary">
+    <span class="details-title">
+      <span class="lang-zh">查看逐项贡献</span><span class="lang-en">See per-marker contributions</span>
+    </span>
+    <span class="details-hint">
+      <span class="lang-zh">精确 Shapley · 单位：年</span><span class="lang-en">Exact Shapley · in years</span>
+    </span>
+  </summary>
+  <div class="details-body">
+    <p class="details-lead">
+      <span class="lang-zh">基线 + 各项贡献 = 预测值。相关性解释，不代表因果。</span>
+      <span class="lang-en">Baseline + contributions = prediction. Associational, not causal.</span>
+    </p>
+    <p id="narrative" class="narrative"></p>
+    <div class="contrib-heading">
+      <h3><span class="lang-zh">逐项贡献</span><span class="lang-en">Per-marker contribution</span></h3>
+      <span class="contrib-note"><span class="lang-zh">单位：年</span><span class="lang-en">in years</span></span>
+    </div>
+    <div id="waterfall" class="waterfall"></div>
+    <p class="chart-note">
+      <span class="lang-zh">柱长表示该指标把估计值推高或拉低多少年。</span>
+      <span class="lang-en">Bars show how much each marker pushes the estimate up or down.</span>
+    </p>
+  </div>
+</details>
+
+{% endblock %}

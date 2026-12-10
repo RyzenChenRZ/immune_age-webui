@@ -1,0 +1,33 @@
+services:
+  web:
+    build: .
+    image: immune-age-webui:2.1.0
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENV: production
+      MODEL_DIR: /app/artifacts
+      LOG_LEVEL: info
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz')"
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
