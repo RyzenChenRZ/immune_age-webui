@@ -1,0 +1,116 @@
+{
+  "n_rows": 125,
+  "n_columns": 44,
+  "n_candidates": 41,
+  "n_missing_total": 0,
+  "n_duplicate_subject_ids": 0,
+  "n_duplicate_feature_rows": 0,
+  "n_duplicate_complete_rows": 0,
+  "age": {
+    "min": 21.0,
+    "max": 66.0,
+    "mean": 39.088,
+    "sd": 9.639,
+    "q25": 32.0,
+    "median": 40.0,
+    "q75": 46.0
+  },
+  "sex_counts": {
+    "male": 63,
+    "female": 62
+  },
+  "iqr_outlier_flags_per_feature": {
+    "t_lymphocytes_pct": 6,
+    "cd4_t_cells_pct": 1,
+    "cd8_t_cells_pct": 0,
+    "b_lymphocytes_pct": 4,
+    "nk_cells_pct": 3,
+    "t_lymphocytes_abs": 5,
+    "cd4_t_cells_abs": 7,
+    "cd8_t_cells_abs": 4,
+    "b_lymphocytes_abs": 4,
+    "nk_cells_abs": 7,
+    "cd4_naive_pct": 1,
+    "cd8_naive_pct": 1,
+    "cd4_effector_memory_pct": 3,
+    "cd4_central_memory_pct": 1,
+    "cd8_effector_memory_pct": 7,
+    "cd8_central_memory_pct": 3,
+    "cd4_activated_effector_memory_pct": 6,
+    "cd4_activated_central_memory_pct": 3,
+    "cd8_activated_effector_memory_pct": 7,
+    "cd8_activated_central_memory_pct": 11,
+    "cd8_cd39_pct": 5,
+    "cd8_pd1_pct": 4,
+    "cd8_cd122_pct": 23,
+    "cd8_cd28_pct": 0,
+    "cd8_cd27_pct": 0,
+    "cd27_cd28_neg_pct": 0,
+    "cd8_cx3cr1_pct": 1,
+    "cx3cr1_cd27_neg_pct": 3,
+    "cx3cr1_cd27_pos_pct": 0,
+    "treg_pct": 7,
+    "cd4_cd278_pct": 3,
+    "cd4_cxcr3_pct": 2,
+    "cd4_cxcr5_pct": 1,
+    "cd8_cd137_pct": 15,
+    "cd8_cxcr5_pct": 9,
+    "classical_monocytes_pct": 4,
+    "monocyte_like_myeloid_pct": 14,
+    "polymorphonuclear_myeloid_pct": 0,
+    "cd14_cd40_pct": 8,
+    "cd45_lin_neg_pct": 1,
+    "cd45_abs": 2
+  },
+  "correlated_pairs_abs_gt_0_85": [
+    {
+      "feature_a": "t_lymphocytes_pct",
+      "feature_b": "nk_cells_pct",
+      "r": -0.931
+    },
+    {
+      "feature_a": "nk_cells_pct",
+      "feature_b": "nk_cells_abs",
+      "r": 0.893
+    },
+    {
+      "feature_a": "t_lymphocytes_abs",
+      "feature_b": "cd8_t_cells_abs",
+      "r": 0.857
+    },
+    {
+      "feature_a": "cd8_cd28_pct",
+      "feature_b": "cd8_cd27_pct",
+      "r": 0.853
+    },
+    {
+      "feature_a": "cd8_cd28_pct",
+      "feature_b": "cd27_cd28_neg_pct",
+      "r": -0.901
+    },
+    {
+      "feature_a": "cd8_cd27_pct",
+      "feature_b": "cd27_cd28_neg_pct",
+      "r": -0.978
+    },
+    {
+      "feature_a": "cd8_cd27_pct",
+      "feature_b": "cx3cr1_cd27_pos_pct",
+      "r": 0.958
+    },
+    {
+      "feature_a": "cd27_cd28_neg_pct",
+      "feature_b": "cx3cr1_cd27_pos_pct",
+      "r": -0.962
+    },
+    {
+      "feature_a": "cd8_cx3cr1_pct",
+      "feature_b": "cx3cr1_cd27_pos_pct",
+      "r": -0.858
+    }
+  ],
+  "percentage_violations": [],
+  "absolute_violations": [],
+  "outlier_policy": "flag only; no samples or values are removed",
+  "missing_policy": "none present; no imputation in v3 pipeline"
+}

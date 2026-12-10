@@ -1,15 +1,321 @@
 {
-  "method": "CV+ conformal, absolute out-of-fold residuals",
-  "q80": 8.769,
-  "q90": 10.88,
-  "q95": 13.071,
-  "coverage_80": 0.8,
-  "coverage_90": 0.899,
-  "coverage_95": 0.949,
-  "mean_width_80": 17.538,
-  "mean_width_90": 21.76,
-  "mean_width_95": 26.142,
-  "nested_coverage_90": 0.914,
-  "nested_mean_width_90": 23.375,
-  "nested_n": 625
+  "method": "symmetric split-style conformal margins; repeated-CV absolute-residual calibration; finite-sample conformal quantile; production calibration on all training data; no independent external coverage claim",
+  "q80": 9.058,
+  "q90": 11.57,
+  "q95": 13.865,
+  "coverage_80": 0.802,
+  "coverage_90": 0.902,
+  "coverage_95": 0.952,
+  "mean_width_80": 18.116,
+  "mean_width_90": 23.14,
+  "mean_width_95": 27.73,
+  "apparent_calibration_coverage_80": 0.802,
+  "apparent_calibration_coverage_90": 0.902,
+  "apparent_calibration_coverage_95": 0.952,
+  "coverage_basis": "coverage_* are apparent on residuals used to choose q*; nested_* are honest inner-training + outer-test nested repeated-CV diagnostics; neither is independent external validation",
+  "conformal_quantile_rule": "k=ceil((n+1)*coverage), clamped to n; absolute residuals; symmetric ±q",
+  "n_calibration": 625,
+  "n_calibration_independent": false,
+  "repeated_cv_dependence": "multiple held-out predictions per subject; repeated-CV residuals are not independent",
+  "exchangeability_required_for_distribution_free_coverage": true,
+  "nested_coverage_90": 0.915,
+  "nested_mean_width_90": 24.291,
+  "nested_n": 625,
+  "nested_coverage_90_basis": "descriptive per-subject cluster-bootstrap CI for repeated-CV coverage/width; not a distribution-free conformal CI or independent external guarantee",
+  "nested_coverage_90_ci": [
+    0.867,
+    0.958
+  ],
+  "nested_mean_width_90_ci": [
+    24.171,
+    24.417
+  ],
+  "nested_per_fold": [
+    {
+      "fold": 1,
+      "repeat": 1,
+      "fold_in_repeat": 1,
+      "n_calibration": 100,
+      "q": 12.332,
+      "width": 24.665,
+      "coverage": 0.92,
+      "mean_absolute_error": 6.241
+    },
+    {
+      "fold": 2,
+      "repeat": 1,
+      "fold_in_repeat": 2,
+      "n_calibration": 100,
+      "q": 12.495,
+      "width": 24.989,
+      "coverage": 0.88,
+      "mean_absolute_error": 6.175
+    },
+    {
+      "fold": 3,
+      "repeat": 1,
+      "fold_in_repeat": 3,
+      "n_calibration": 100,
+      "q": 12.351,
+      "width": 24.701,
+      "coverage": 0.92,
+      "mean_absolute_error": 5.572
+    },
+    {
+      "fold": 4,
+      "repeat": 1,
+      "fold_in_repeat": 4,
+      "n_calibration": 100,
+      "q": 12.638,
+      "width": 25.277,
+      "coverage": 0.96,
+      "mean_absolute_error": 4.418
+    },
+    {
+      "fold": 5,
+      "repeat": 1,
+      "fold_in_repeat": 5,
+      "n_calibration": 100,
+      "q": 10.752,
+      "width": 21.503,
+      "coverage": 0.92,
+      "mean_absolute_error": 4.753
+    },
+    {
+      "fold": 6,
+      "repeat": 2,
+      "fold_in_repeat": 1,
+      "n_calibration": 100,
+      "q": 11.019,
+      "width": 22.038,
+      "coverage": 0.88,
+      "mean_absolute_error": 4.801
+    },
+    {
+      "fold": 7,
+      "repeat": 2,
+      "fold_in_repeat": 2,
+      "n_calibration": 100,
+      "q": 10.458,
+      "width": 20.916,
+      "coverage": 0.8,
+      "mean_absolute_error": 6.34
+    },
+    {
+      "fold": 8,
+      "repeat": 2,
+      "fold_in_repeat": 3,
+      "n_calibration": 100,
+      "q": 12.519,
+      "width": 25.038,
+      "coverage": 0.92,
+      "mean_absolute_error": 5.892
+    },
+    {
+      "fold": 9,
+      "repeat": 2,
+      "fold_in_repeat": 4,
+      "n_calibration": 100,
+      "q": 13.021,
+      "width": 26.041,
+      "coverage": 0.96,
+      "mean_absolute_error": 5.872
+    },
+    {
+      "fold": 10,
+      "repeat": 2,
+      "fold_in_repeat": 5,
+      "n_calibration": 100,
+      "q": 13.611,
+      "width": 27.222,
+      "coverage": 0.96,
+      "mean_absolute_error": 5.244
+    },
+    {
+      "fold": 11,
+      "repeat": 3,
+      "fold_in_repeat": 1,
+      "n_calibration": 100,
+      "q": 12.296,
+      "width": 24.591,
+      "coverage": 0.92,
+      "mean_absolute_error": 4.772
+    },
+    {
+      "fold": 12,
+      "repeat": 3,
+      "fold_in_repeat": 2,
+      "n_calibration": 100,
+      "q": 12.918,
+      "width": 25.836,
+      "coverage": 0.88,
+      "mean_absolute_error": 6.55
+    },
+    {
+      "fold": 13,
+      "repeat": 3,
+      "fold_in_repeat": 3,
+      "n_calibration": 100,
+      "q": 11.754,
+      "width": 23.507,
+      "coverage": 0.92,
+      "mean_absolute_error": 5.782
+    },
+    {
+      "fold": 14,
+      "repeat": 3,
+      "fold_in_repeat": 4,
+      "n_calibration": 100,
+      "q": 12.553,
+      "width": 25.105,
+      "coverage": 0.96,
+      "mean_absolute_error": 4.488
+    },
+    {
+      "fold": 15,
+      "repeat": 3,
+      "fold_in_repeat": 5,
+      "n_calibration": 100,
+      "q": 11.589,
+      "width": 23.178,
+      "coverage": 0.84,
+      "mean_absolute_error": 6.672
+    },
+    {
+      "fold": 16,
+      "repeat": 4,
+      "fold_in_repeat": 1,
+      "n_calibration": 100,
+      "q": 12.107,
+      "width": 24.214,
+      "coverage": 0.96,
+      "mean_absolute_error": 4.612
+    },
+    {
+      "fold": 17,
+      "repeat": 4,
+      "fold_in_repeat": 2,
+      "n_calibration": 100,
+      "q": 12.393,
+      "width": 24.787,
+      "coverage": 0.92,
+      "mean_absolute_error": 6.568
+    },
+    {
+      "fold": 18,
+      "repeat": 4,
+      "fold_in_repeat": 3,
+      "n_calibration": 100,
+      "q": 11.796,
+      "width": 23.592,
+      "coverage": 0.88,
+      "mean_absolute_error": 6.344
+    },
+    {
+      "fold": 19,
+      "repeat": 4,
+      "fold_in_repeat": 4,
+      "n_calibration": 100,
+      "q": 11.265,
+      "width": 22.529,
+      "coverage": 0.92,
+      "mean_absolute_error": 4.646
+    },
+    {
+      "fold": 20,
+      "repeat": 4,
+      "fold_in_repeat": 5,
+      "n_calibration": 100,
+      "q": 12.189,
+      "width": 24.377,
+      "coverage": 1.0,
+      "mean_absolute_error": 4.914
+    },
+    {
+      "fold": 21,
+      "repeat": 5,
+      "fold_in_repeat": 1,
+      "n_calibration": 100,
+      "q": 12.635,
+      "width": 25.27,
+      "coverage": 0.92,
+      "mean_absolute_error": 5.417
+    },
+    {
+      "fold": 22,
+      "repeat": 5,
+      "fold_in_repeat": 2,
+      "n_calibration": 100,
+      "q": 12.713,
+      "width": 25.425,
+      "coverage": 0.88,
+      "mean_absolute_error": 5.77
+    },
+    {
+      "fold": 23,
+      "repeat": 5,
+      "fold_in_repeat": 3,
+      "n_calibration": 100,
+      "q": 12.59,
+      "width": 25.181,
+      "coverage": 1.0,
+      "mean_absolute_error": 4.224
+    },
+    {
+      "fold": 24,
+      "repeat": 5,
+      "fold_in_repeat": 4,
+      "n_calibration": 100,
+      "q": 12.429,
+      "width": 24.859,
+      "coverage": 0.88,
+      "mean_absolute_error": 6.053
+    },
+    {
+      "fold": 25,
+      "repeat": 5,
+      "fold_in_repeat": 5,
+      "n_calibration": 100,
+      "q": 11.22,
+      "width": 22.439,
+      "coverage": 0.88,
+      "mean_absolute_error": 5.845
+    }
+  ],
+  "nested_subgroup_diagnostics": {
+    "sex": [
+      {
+        "level": "female",
+        "n_test_predictions": 310,
+        "coverage": 0.91,
+        "mean_width": 24.264
+      },
+      {
+        "level": "male",
+        "n_test_predictions": 315,
+        "coverage": 0.921,
+        "mean_width": 24.318
+      }
+    ],
+    "age_band": [
+      {
+        "level": "21-30",
+        "n_test_predictions": 130,
+        "coverage": 0.931,
+        "mean_width": 24.238
+      },
+      {
+        "level": "31-45",
+        "n_test_predictions": 330,
+        "coverage": 0.976,
+        "mean_width": 24.223
+      },
+      {
+        "level": "46-66",
+        "n_test_predictions": 165,
+        "coverage": 0.782,
+        "mean_width": 24.47
+      }
+    ]
+  }
 }

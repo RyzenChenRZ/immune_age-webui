@@ -79,6 +79,18 @@ class ArtifactBundle:
                     "features": grouped[group],
                 }
             )
+        for group, items in grouped.items():
+            if group in group_order or not items:
+                continue
+            labels = self.groups.get(group, {})
+            result.append(
+                {
+                    "key": group,
+                    "label_zh": labels.get("label_zh", group),
+                    "label_en": labels.get("label_en", group),
+                    "features": items,
+                }
+            )
         return result
 
     def public_meta(self) -> dict[str, Any]:
@@ -173,13 +185,6 @@ class ArtifactBundle:
                 "en": self.metadata.get("limitations_en", []),
             },
         }
-
-    def model_card_text(self) -> str:
-        path = self.model_dir / "model_card.md"
-        if path.exists():
-            return path.read_text(encoding="utf-8")
-        return "# Model card\n\nModel card not found."
-
 
 def _read_json(path: Path) -> dict[str, Any]:
     if not path.exists():

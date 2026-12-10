@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import re
 
+from app import __version__
+
 
 def demo_payload(client):
     meta = client.get("/api/v1/meta").json()
@@ -23,8 +25,10 @@ def test_meta_contract(client):
     response = client.get("/api/v1/meta")
     assert response.status_code == 200
     payload = response.json()
-    assert payload["model"]["version"] == "2.1.0"
-    assert len(payload["features"]) == 10
+    assert payload["model"]["version"] == __version__
+    feature_keys = {feature["key"] for feature in payload["features"]}
+    assert 1 <= len(feature_keys) <= 14
+    assert feature_keys == set(payload["demo"]["input"])
     assert payload["metrics"]["n_samples"] == 125
     assert payload["conformal"]["coverage_90"] > 0.8
     assert "zh" in payload["disclaimers"] and "en" in payload["disclaimers"]
@@ -38,23 +42,30 @@ def test_predict_contract(client):
     assert set(data) >= {"model", "prediction", "acceleration", "contributions", "quality"}
     assert data["prediction"]["interval_80"][0] < data["prediction"]["interval_80"][1]
     assert data["acceleration"]["status"] in {"older", "younger", "consistent"}
-    assert len(data["contributions"]) == 10
+    expected_keys = set(payload["features"])
+    contributed_keys = {item["key"] for item in data["contributions"]}
+    assert len(data["contributions"]) == len(expected_keys)
+    assert len(contributed_keys) == len(data["contributions"])
+    assert contributed_keys == expected_keys
     assert data["quality"]["reliability"] in {"high", "medium", "low"}
 
 
 def test_predict_validation_error(client):
     payload = demo_payload(client)
-    payload["features"].pop("cd8_naive_pct")
+    missing_key = next(iter(payload["features"]))
+    payload["features"].pop(missing_key)
     response = client.post("/api/v1/predict", json=payload)
     assert response.status_code == 422
     body = response.json()
     assert body["error"]["code"] == "VALIDATION_ERROR"
-    assert body["error"]["fields"][0]["key"] == "cd8_naive_pct"
+    assert body["error"]["fields"][0]["key"] == missing_key
 
 
 def test_predict_hard_range_error(client):
+    meta = client.get("/api/v1/meta").json()
+    feature = next(item for item in meta["features"] if item["unit"] == "%")
     payload = demo_payload(client)
-    payload["features"]["cd8_naive_pct"] = 101
+    payload["features"][feature["key"]] = float(feature["hard_max"]) + 1.0
     response = client.post("/api/v1/predict", json=payload)
     assert response.status_code == 422
     assert response.json()["error"]["fields"][0]["code"] == "OUT_OF_HARD_RANGE"
@@ -105,4 +116,4 @@ def test_static_assets(client):
 def test_openapi_available(client):
     response = client.get("/openapi.json")
     assert response.status_code == 200
-    assert response.json()["info"]["version"] == "2.1.0"
+    assert response.json()["info"]["version"] == __version__

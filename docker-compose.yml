@@ -1,7 +1,7 @@
 services:
   web:
     build: .
-    image: immune-age-webui:2.1.0
+    image: immune-age-webui:2.2.0
     ports:
       - "8000:8000"
     environment:

@@ -3,14 +3,15 @@ from __future__ import annotations
 import re
 
 
-def test_home_page_contains_form_and_result(client):
+def test_home_page_contains_form_and_result(client, bundle):
     response = client.get("/")
     assert response.status_code == 200
     html = response.text
     assert 'id="predictionForm"' in html
     assert 'id="resultCard"' in html
-    assert "CD8⁺ T 细胞绝对计数" in html
-    assert "Absolute Count of CD8⁺ T Cells" in html
+    first = bundle.features[0]
+    assert first["label_zh"] in html
+    assert first["label_en"] in html
     assert "Shapley" in html
     # The calculator page stays focused: long explanations live on /model-card.
     assert 'id="method"' not in html

@@ -1,9 +1,9 @@
 """Exact Shapley values for a small feature set.
 
-For ten features there are only 2**10 = 1024 coalitions, so we can compute exact
-Shapley values by enumerating all subsets instead of sampling.  This makes the
-explanation deterministic and additive, and removes the need for the heavy
-``shap``/numba runtime dependency.
+For ``k`` features (k <= 14), all ``2**k`` coalitions are enumerated instead of
+sampling. This makes explanations deterministic and additive and avoids a heavy
+``shap``/numba runtime dependency. The current production panels need not have
+exactly ten features.
 
 The baseline is a reference profile (the training median).  For a request ``x``,
 feature i's contribution is the average marginal effect of adding feature i

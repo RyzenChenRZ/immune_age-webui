@@ -1,16 +1,17 @@
 {
   "selected_features": [
+    "cd8_t_cells_pct",
     "cd8_t_cells_abs",
-    "cd8_naive_pct",
     "cd8_central_memory_pct",
     "cd4_activated_effector_memory_pct",
     "cd8_cd122_pct",
+    "cd8_cd27_pct",
     "cx3cr1_cd27_pos_pct",
     "cd4_cd278_pct",
     "cd8_cxcr5_pct",
     "classical_monocytes_pct",
-    "monocyte_like_myeloid_pct"
+    "polymorphonuclear_myeloid_pct"
   ],
-  "decision": "freeze_original_panel",
-  "generated_at": "2026-12-04T00:43:23+00:00"
+  "decision": "adopt_fully_nested_panel",
+  "generated_at": "2026-12-10T05:48:57+00:00"
 }

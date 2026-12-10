@@ -48,8 +48,10 @@ def main() -> None:
         raise SystemExit(f"Unexpected raw columns (refusing to guess): {unknown}")
 
     df = raw.rename(columns=rename)
-    df = df.drop(columns=["subject_id_raw", "date", "name"])
-    df = df.dropna().copy()
+    df = df.drop(columns=["subject_id_raw", "date", "name"]).copy()
+
+    if df.isna().any().any():
+        raise SystemExit("Unexpected missing values; refusing to drop rows or impute without protocol approval")
 
     if len(df) != EXPECTED_ROWS:
         raise SystemExit(f"Expected {EXPECTED_ROWS} complete rows, found {len(df)}")

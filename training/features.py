@@ -97,7 +97,7 @@ KEY_TO_EN: dict[str, str] = {
     "cd45_abs": "Absolute Count of CD45+",
 }
 
-# Display labels for the ten model inputs (the API/UI contract).
+# Display labels for the currently selected model inputs (the API/UI contract).
 PANEL: list[dict[str, object]] = [
     {
         "key": "cd8_t_cells_abs",
@@ -159,7 +159,7 @@ PANEL: list[dict[str, object]] = [
         "label_zh": "CX3CR1⁻CD27⁺",
         "label_en": "CX3CR1⁻CD27⁺",
         "unit": "%",
-        "group": "myeloid",
+        "group": "cd8",
         "hard_min": 0.0,
         "hard_max": 100.0,
         "allow_zero": True,
@@ -217,11 +217,91 @@ GROUPS: dict[str, dict[str, str]] = {
     "cd8": {"label_zh": "CD8⁺ T 细胞", "label_en": "CD8⁺ T cells"},
     "cd4": {"label_zh": "CD4⁺ T 细胞", "label_en": "CD4⁺ T cells"},
     "myeloid": {"label_zh": "髓系与衰老相关指标", "label_en": "Myeloid & aging-related markers"},
+    "lymphocyte": {"label_zh": "淋巴细胞总量与其他亚群", "label_en": "Lymphocyte totals & other subsets"},
 }
 
 UNIT_BY_KEY: dict[str, str] = {
     key: ("cells/µL" if key.endswith("_abs") else "%") for key in RAW_TO_KEY.values()
 }
+
+
+def _group_for(key: str) -> str:
+    if key.startswith("cd8_") or key.startswith("cx3cr1_") or key == "cd27_cd28_neg_pct":
+        return "cd8"
+    if key.startswith("cd4_") or key.startswith("treg"):
+        return "cd4"
+    if (
+        key.startswith("classical_monocytes")
+        or key.startswith("monocyte_like")
+        or key.startswith("polymorphonuclear")
+        or key.startswith("cd14_")
+        or key.startswith("cd45_")
+    ):
+        return "myeloid"
+    return "lymphocyte"
+
+
+def _gating(key: str) -> str:
+    """Human-readable parent population; original-lab wording takes precedence."""
+    if key.endswith("_abs"):
+        return "absolute count; no percentage parent gate"
+    if key in {
+        "t_lymphocytes_pct",
+        "cd4_t_cells_pct",
+        "cd8_t_cells_pct",
+        "b_lymphocytes_pct",
+        "nk_cells_pct",
+    }:
+        return "lymphocytes; confirm denominator in original lab report"
+    if key == "cd14_cd40_pct":
+        return "CD14+ cells; numerator CD14+CD40+"
+    if key == "cd45_lin_neg_pct":
+        return "CD45+ leukocytes; numerator lineage-negative CD45+ cells"
+    if key in {
+        "classical_monocytes_pct",
+        "monocyte_like_myeloid_pct",
+        "polymorphonuclear_myeloid_pct",
+    }:
+        return "monocyte/myeloid parent population per original lab report"
+    if key == "cd27_cd28_neg_pct" or key.startswith("cd8_") or key.startswith("cx3cr1_"):
+        return "CD8+ T cells"
+    if key == "cd4_cxcr3_pct" or key == "cd4_cxcr5_pct" or key.startswith("cd4_") or key.startswith("treg"):
+        return "CD4+ T cells"
+    return "parent population per original lab report"
+
+
+_ABSOLUTE_HARD_MAX = {
+    "t_lymphocytes_abs": 20000.0,
+    "cd4_t_cells_abs": 10000.0,
+    "cd8_t_cells_abs": 5000.0,
+    "b_lymphocytes_abs": 5000.0,
+    "nk_cells_abs": 10000.0,
+    "cd45_abs": 50000.0,
+}
+
+_PANEL_BY_KEY = {str(spec["key"]): spec for spec in PANEL}
+
+FEATURE_SPECS: dict[str, dict] = {}
+for _key in RAW_TO_KEY.values():
+    if _key in _PANEL_BY_KEY:
+        _spec = dict(_PANEL_BY_KEY[_key])
+    else:
+        _unit = UNIT_BY_KEY[_key]
+        _is_abs = _unit == "cells/µL"
+        _spec = {
+            "key": _key,
+            "label_zh": KEY_TO_ZH[_key],
+            "label_en": KEY_TO_EN[_key],
+            "unit": _unit,
+            "group": _group_for(_key),
+            "hard_min": 0.0,
+            "hard_max": _ABSOLUTE_HARD_MAX.get(_key, 10000.0) if _is_abs else 100.0,
+            "allow_zero": not _is_abs,
+            "step": 1.0 if _is_abs else 0.01,
+        }
+    _spec["gating"] = _gating(_key)
+    FEATURE_SPECS[_key] = _spec
+
 
 # Raw identifier columns and their target names.
 IDENTIFIER_COLUMNS = {

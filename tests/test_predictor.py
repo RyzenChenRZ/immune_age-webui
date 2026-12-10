@@ -2,7 +2,19 @@ from __future__ import annotations
 
 import pytest
 
+from app import __version__
 from app.core.errors import InputValidationError
+
+
+def _pct_key(bundle) -> str:
+    return next(key for key in bundle.feature_keys if bundle.feature_by_key[key]["unit"] == "%")
+
+
+def _abs_key(bundle) -> str | None:
+    return next(
+        (key for key in bundle.feature_keys if bundle.feature_by_key[key]["unit"] != "%"),
+        None,
+    )
 
 
 def test_demo_prediction(predictor, bundle, demo_features):
@@ -11,8 +23,9 @@ def test_demo_prediction(predictor, bundle, demo_features):
     assert result["prediction"]["age"] == pytest.approx(expected, abs=0.05)
     lower, upper = result["prediction"]["interval_80"]
     assert lower < result["prediction"]["age"] < upper
-    assert result["model"]["version"] == "2.1.0"
-    assert len(result["contributions"]) == 10
+    assert result["model"]["version"] == __version__
+    assert len(result["contributions"]) == len(bundle.feature_keys)
+    assert {item["key"] for item in result["contributions"]} == set(bundle.feature_keys)
     assert any(abs(item["shap"]) > 0.5 for item in result["contributions"])
     assert result["quality"]["reliability"] == "high"
 
@@ -25,31 +38,45 @@ def test_shapley_additivity(predictor, demo_features):
 
 
 def test_acceleration_statuses(predictor, demo_features):
-    younger = predictor.predict(demo_features, chronological_age=65, locale="en")
-    assert younger["acceleration"]["status"] == "younger"
+    base = predictor.predict(demo_features, locale="en")
+    lower, upper = base["prediction"]["interval_80"]
 
-    consistent = predictor.predict(demo_features, chronological_age=50, locale="en")
+    consistent = predictor.predict(
+        demo_features, chronological_age=(lower + upper) / 2, locale="en"
+    )
     assert consistent["acceleration"]["status"] == "consistent"
 
-    older = predictor.predict(demo_features, chronological_age=35, locale="en")
-    assert older["acceleration"]["status"] == "older"
+    if upper + 1 <= 100:
+        younger = predictor.predict(demo_features, chronological_age=upper + 1, locale="en")
+        assert younger["acceleration"]["status"] == "younger"
+
+    if lower - 1 >= 18:
+        older = predictor.predict(demo_features, chronological_age=lower - 1, locale="en")
+        assert older["acceleration"]["status"] == "older"
 
 
-def test_ood_flags_and_reliability(predictor, demo_features):
+def test_ood_flags_and_reliability(predictor, bundle, demo_features):
     features = dict(demo_features)
-    features["cd8_t_cells_abs"] = 3000
-    features["cd8_naive_pct"] = 80
-    features["cd8_central_memory_pct"] = 40
-    features["cd4_activated_effector_memory_pct"] = 10
+    overrides = {}
+    for key in bundle.feature_keys:
+        spec = bundle.feature_by_key[key]
+        value = min(float(spec["hard_max"]), float(spec["p99"]) + 1.0)
+        if value > float(spec["p99"]):
+            overrides[key] = value
+        if len(overrides) == 4:
+            break
+    assert len(overrides) >= 3
+    features.update(overrides)
     result = predictor.predict(features, locale="zh")
     codes = {flag["code"] for flag in result["quality"]["flags"]}
     assert "OUTSIDE_TYPICAL_RANGE" in codes
     assert result["quality"]["reliability"] == "low"
 
 
-def test_missing_and_unknown_keys(predictor, demo_features):
+def test_missing_and_unknown_keys(predictor, bundle, demo_features):
+    missing_key = bundle.feature_keys[0]
     with pytest.raises(InputValidationError) as missing:
-        predictor.predict({k: v for k, v in demo_features.items() if k != "cd8_naive_pct"})
+        predictor.predict({k: v for k, v in demo_features.items() if k != missing_key})
     assert missing.value.issues[0].code == "MISSING_FEATURE"
 
     extra = {**demo_features, "not_a_feature": 1.0}
@@ -58,15 +85,18 @@ def test_missing_and_unknown_keys(predictor, demo_features):
     assert any(issue.code == "UNKNOWN_FEATURE" for issue in unknown.value.issues)
 
 
-def test_hard_bounds(predictor, demo_features):
+def test_hard_bounds(predictor, bundle, demo_features):
+    pct_key = _pct_key(bundle)
     with pytest.raises(InputValidationError):
-        predictor.predict({**demo_features, "cd8_naive_pct": 101})
+        predictor.predict({**demo_features, pct_key: 101})
     with pytest.raises(InputValidationError):
-        predictor.predict({**demo_features, "cd8_naive_pct": -1})
+        predictor.predict({**demo_features, pct_key: -1})
+    abs_key = _abs_key(bundle)
+    if abs_key is not None:
+        with pytest.raises(InputValidationError):
+            predictor.predict({**demo_features, abs_key: 0})
     with pytest.raises(InputValidationError):
-        predictor.predict({**demo_features, "cd8_t_cells_abs": 0})
-    with pytest.raises(InputValidationError):
-        predictor.predict({**demo_features, "cd8_naive_pct": float("nan")})
+        predictor.predict({**demo_features, pct_key: float("nan")})
 
 
 def test_chronological_age_bounds(predictor, demo_features):

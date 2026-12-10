@@ -13,6 +13,16 @@ __pycache__/
 .coverage
 htmlcov/
 
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Packaging
+build/
+dist/
+
 # Sensitive raw data: never commit
 data/private/
 data/immune_age_deidentified.csv

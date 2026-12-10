@@ -62,8 +62,8 @@
         <span class="lang-en">{{ meta.intended_use.en }}</span>
       </p>
       <p>
-        <span class="lang-zh">可选的实龄输入仅用于计算免疫年龄加速；模型本身只接收 10 项淋巴细胞亚群指标。</span>
-        <span class="lang-en">The optional chronological age is used only to calculate acceleration; the model itself consumes only the ten lymphocyte subset markers.</span>
+        <span class="lang-zh">可选的实龄输入仅用于计算免疫年龄加速；模型本身只接收 {{ features|length }} 项指标。</span>
+        <span class="lang-en">The optional chronological age is used only to calculate acceleration; the model itself consumes only {{ features|length }} markers.</span>
       </p>
     </div>
     <div class="prose-card">
@@ -88,18 +88,18 @@
   <div class="method-grid">
     <article class="method-card">
       <span class="step-index">01</span>
-      <h3><span class="lang-zh">固定 10 项指标</span><span class="lang-en">Ten fixed markers</span></h3>
+      <h3><span class="lang-zh">{{ features|length }} 项固定指标</span><span class="lang-en">{{ features|length }} fixed markers</span></h3>
       <p>
-        <span class="lang-zh">面板经 bootstrap Lasso 稳定性选择与嵌套 CV 审计；折内重新选择反而变差，因此冻结原 10 项，保持输入负担和结果可比性。</span>
-        <span class="lang-en">The panel was challenged with bootstrap Lasso stability selection and nested CV; re-selection inside folds performed worse, so the original ten markers are frozen for usability and comparability.</span>
+        <span class="lang-zh">全部 41 个候选经 Lasso / ElasticNet / correlation-pruned bootstrap stability、嵌套 CV 模型比较；只有满足预设改善、paired uncertainty 和 k≤14 条件才改变面板，否则保留原面板。</span>
+        <span class="lang-en">All 41 candidates were challenged with Lasso / ElasticNet / correlation-pruned bootstrap stability and nested CV; panels change only when pre-specified improvement, paired uncertainty and k≤14 checks pass; otherwise the original panel is retained.</span>
       </p>
     </article>
     <article class="method-card">
       <span class="step-index">02</span>
       <h3><span class="lang-zh">高斯过程 + 共形区间</span><span class="lang-en">Gaussian process + conformal intervals</span></h3>
       <p>
-        <span class="lang-zh">高斯过程使用各向同性 RBF 核与白噪声；80%/90% 区间由交叉验证残差校准。当前 90% 区间约 ±{{ conformal.q90|fmt1 }} 岁，这是诚实的个体不确定性。</span>
-        <span class="lang-en">A Gaussian process with an isotropic RBF kernel and white noise; 80%/90% intervals are calibrated from cross-validation residuals. The current 90% interval is about ±{{ conformal.q90|fmt1 }} years.</span>
+        <span class="lang-zh">高斯过程使用各向同性 RBF 核与白噪声；80%/90% symmetric conformal 区间由折内残差校准。当前 90% 区间约 ±{{ conformal.q90|fmt1 }} 岁；apparent 与 nested 覆盖率分开报告，不宣称每个人或亚组保证覆盖。</span>
+        <span class="lang-en">A Gaussian process with an isotropic RBF kernel and white noise; 80%/90% symmetric conformal intervals use fold-local residuals. The current 90% interval is about ±{{ conformal.q90|fmt1 }} years; apparent and nested coverage are separate, with no per-person or subgroup guarantee.</span>
       </p>
     </article>
     <article class="method-card">
@@ -116,7 +116,7 @@
 <section class="section-block">
   <div class="section-heading">
     <span class="eyebrow"><span class="eyebrow-dot"></span><span class="lang-zh">输入面板</span><span class="lang-en">Input panel</span></span>
-    <h2><span class="lang-zh">10 项指标与训练分布</span><span class="lang-en">Ten markers and their training distributions</span></h2>
+    <h2><span class="lang-zh">{{ features|length }} 项指标与训练分布</span><span class="lang-en">{{ features|length }} markers and their training distributions</span></h2>
   </div>
   <div class="table-wrap">
     <table class="data-table">

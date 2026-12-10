@@ -1,15 +1,16 @@
 {
   "features": {
-    "cd8_t_cells_abs": 800.0,
-    "cd8_naive_pct": 10.0,
-    "cd8_central_memory_pct": 20.0,
-    "cd4_activated_effector_memory_pct": 3.0,
-    "cd8_cd122_pct": 0.1,
-    "cx3cr1_cd27_pos_pct": 30.0,
-    "cd4_cd278_pct": 10.0,
-    "cd8_cxcr5_pct": 2.0,
-    "classical_monocytes_pct": 5.0,
-    "monocyte_like_myeloid_pct": 0.5
+    "cd8_t_cells_pct": 39.5,
+    "cd8_t_cells_abs": 474.0,
+    "cd8_central_memory_pct": 15.3,
+    "cd4_activated_effector_memory_pct": 0.8,
+    "cd8_cd122_pct": 0.0,
+    "cd8_cd27_pct": 52.7,
+    "cx3cr1_cd27_pos_pct": 73.7,
+    "cd4_cd278_pct": 4.16,
+    "cd8_cxcr5_pct": 1.1,
+    "classical_monocytes_pct": 6.25,
+    "polymorphonuclear_myeloid_pct": 34.11
   },
   "chronological_age": 50,
   "locale": "zh"

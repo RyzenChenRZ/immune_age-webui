@@ -41,14 +41,15 @@ def main() -> None:
     assert status == 200 and ready.get("status") == "ready", ready
 
     status, meta = request("/api/v1/meta")
-    assert status == 200 and len(meta["features"]) == 10, meta["model"]
+    assert status == 200 and 1 <= len(meta["features"]) <= 14, meta["model"]
+    n_features = len(meta["features"])
 
     payload = json.loads((ROOT / "tests/fixtures/demo_request.json").read_text(encoding="utf-8"))
     status, result = request("/api/v1/predict", payload)
     assert status == 200, result
     prediction = result["prediction"]
     assert prediction["interval_80"][0] < prediction["age"] < prediction["interval_80"][1]
-    assert len(result["contributions"]) == 10
+    assert len(result["contributions"]) == n_features
 
     print(f"OK {BASE_URL}")
     print(f"model={result['model']['version']} age={prediction['age']:.2f} "

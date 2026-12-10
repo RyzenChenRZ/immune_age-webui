@@ -54,6 +54,11 @@ def validate_features(
             continue
         hard_min = float(feature["hard_min"])
         hard_max = float(feature["hard_max"])
+        if value == 0 and not bool(feature.get("allow_zero", True)):
+            hard.append(
+                _issue(key, "MUST_BE_POSITIVE", "必须大于 0。", "Must be greater than 0.")
+            )
+            continue
         if value < hard_min or value > hard_max:
             hard.append(
                 _issue(
@@ -62,11 +67,6 @@ def validate_features(
                     f"应在 {hard_min:g}–{hard_max:g} 之间。",
                     f"Must be between {hard_min:g} and {hard_max:g}.",
                 )
-            )
-            continue
-        if value == 0 and not bool(feature.get("allow_zero", True)):
-            hard.append(
-                _issue(key, "MUST_BE_POSITIVE", "必须大于 0。", "Must be greater than 0.")
             )
             continue
         values[key] = value

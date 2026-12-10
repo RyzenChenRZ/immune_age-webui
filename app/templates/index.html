@@ -14,11 +14,11 @@
       <span class="lang-en">Immune age prediction</span>
     </h1>
     <p class="hero-lead">
-      <span class="lang-zh">输入 10 项外周血淋巴细胞亚群指标，查看免疫年龄、参考区间和实际年龄对比。</span>
-      <span class="lang-en">Enter ten peripheral blood lymphocyte subset measurements to see an immune-age estimate and reference interval.</span>
+      <span class="lang-zh">输入 {{ features|length }} 项外周血淋巴细胞与免疫指标，查看免疫年龄、参考区间和实际年龄对比。</span>
+      <span class="lang-en">Enter {{ features|length }} peripheral blood immune measurements to see an immune-age estimate and reference interval.</span>
     </p>
     <div class="hero-meta">
-      <span><strong>10</strong> <span class="lang-zh">项指标</span><span class="lang-en">markers</span></span>
+      <span><strong>{{ features|length }}</strong> <span class="lang-zh">项指标</span><span class="lang-en">markers</span></span>
       <span><strong>{{ metrics.n_samples }}</strong> <span class="lang-zh">名健康成人</span><span class="lang-en">healthy adults</span></span>
       <span><strong>{{ age_range.min|fmt0 }}–{{ age_range.max|fmt0 }}</strong> <span class="lang-zh">岁</span><span class="lang-en">years</span></span>
       <a class="hero-link" href="/model-card">

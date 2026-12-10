@@ -79,7 +79,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(
         title="Immune Age Prediction",
-        description="Research-grade immune age estimation from lymphocyte subsets.",
+        description="Research-grade immune age estimation from peripheral blood immune markers.",
         version=__version__,
         docs_url=None,
         redoc_url=None,
@@ -136,12 +136,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def readyz():
         predictor = getattr(app.state, "predictor", None)
         if predictor is None:
+            detail = getattr(app.state, "load_error", "model not loaded")
+            if settings.app_env == "production":
+                detail = "model not loaded"
             return JSONResponse(
                 status_code=503,
-                content={
-                    "status": "not_ready",
-                    "detail": getattr(app.state, "load_error", "model not loaded"),
-                },
+                content={"status": "not_ready", "detail": detail},
             )
         return {
             "status": "ready",
