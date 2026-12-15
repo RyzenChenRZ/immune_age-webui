@@ -90,8 +90,8 @@
       <span class="step-index">01</span>
       <h3><span class="lang-zh">{{ features|length }} 项固定指标</span><span class="lang-en">{{ features|length }} fixed markers</span></h3>
       <p>
-        <span class="lang-zh">全部 41 个候选经 Lasso / ElasticNet / correlation-pruned bootstrap stability、嵌套 CV 模型比较；只有满足预设改善、paired uncertainty 和 k≤14 条件才改变面板，否则保留原面板。</span>
-        <span class="lang-en">All 41 candidates were challenged with Lasso / ElasticNet / correlation-pruned bootstrap stability and nested CV; panels change only when pre-specified improvement, paired uncertainty and k≤14 checks pass; otherwise the original panel is retained.</span>
+        <span class="lang-zh">全部 41 个候选经嵌套交叉验证与稳定性选择评估；当前 {{ features|length }} 项面板由 nested Lasso stability 程序在训练数据上选出，并与其它 nested 程序按 per-subject MAE 比较；无外部验证。</span>
+        <span class="lang-en">All 41 candidates were evaluated with nested cross-validation and stability selection. The current {{ features|length }}-marker panel was selected by the nested Lasso stability procedure on training data and compared with other nested procedures on per-subject MAE. No external validation.</span>
       </p>
     </article>
     <article class="method-card">

@@ -749,18 +749,32 @@ def select_panel(
     *,
     n_boot: int,
     seed: int = RANDOM_STATE,
+    lasso_result: dict | None = None,
 ) -> tuple[list[str], dict]:
-    """Select a panel using training data only.  Returns keys + audit details."""
+    """Select a panel using training data only.  Returns keys + audit details.
+
+    ``lasso_result`` lets callers reuse one fold-local bootstrap fit for both
+    the ad hoc and PFER threshold rules, avoiding duplicate fitting with the
+    same seed.
+    """
     if method == "original":
         return [key for key in ORIGINAL_KEYS if key in X_train.columns], {"method": method}
     if method == "all":
         return list(X_train.columns), {"method": method}
     if method == "lasso_stability":
-        result = lasso_stability(X_train, y_train, n_boot=n_boot, seed=seed)
+        result = (
+            lasso_result
+            if lasso_result is not None
+            else lasso_stability(X_train, y_train, n_boot=n_boot, seed=seed)
+        )
         keys = choose_panel(np.asarray(result["raw_frequency"]), candidates=list(X_train.columns))
         return keys, {"method": method, **{k: v for k, v in result.items() if k != "raw_frequency"}}
     if method == "lasso_stability_pfer":
-        result = lasso_stability(X_train, y_train, n_boot=n_boot, seed=seed)
+        result = (
+            lasso_result
+            if lasso_result is not None
+            else lasso_stability(X_train, y_train, n_boot=n_boot, seed=seed)
+        )
         keys, pfer = choose_panel_pfer(
             np.asarray(result["raw_frequency"]), candidates=list(X_train.columns)
         )
@@ -916,8 +930,20 @@ def nested_compare(
         print(f"[nested] fold {fold_number}/{len(splits)}: selecting panels ...", flush=True)
         selection_started = time.perf_counter()
         needed_methods = {scenario["panel"] for scenario in active_scenarios} & set(STABILITY_METHODS)
+        lasso_shared = None
+        if {"lasso_stability", "lasso_stability_pfer"} & needed_methods:
+            lasso_shared = lasso_stability(
+                X_train, y_train, n_boot=n_boot, seed=RANDOM_STATE + fold_number
+            )
         for method in sorted(needed_methods):
-            keys, details = select_panel(method, X_train, y_train, n_boot=n_boot, seed=RANDOM_STATE + fold_number)
+            keys, details = select_panel(
+                method,
+                X_train,
+                y_train,
+                n_boot=n_boot,
+                seed=RANDOM_STATE + fold_number,
+                lasso_result=lasso_shared if method in {"lasso_stability", "lasso_stability_pfer"} else None,
+            )
             panels[method] = keys
             stability_sizes[method].append(len(keys))
             stability_details[method].append(

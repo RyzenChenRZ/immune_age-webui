@@ -2,8 +2,7 @@
 
 For ``k`` features (k <= 14), all ``2**k`` coalitions are enumerated instead of
 sampling. This makes explanations deterministic and additive and avoids a heavy
-``shap``/numba runtime dependency. The current production panels need not have
-exactly ten features.
+``shap``/numba runtime dependency. The feature count comes from the artifact.
 
 The baseline is a reference profile (the training median).  For a request ``x``,
 feature i's contribution is the average marginal effect of adding feature i

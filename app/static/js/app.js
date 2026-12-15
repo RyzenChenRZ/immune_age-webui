@@ -304,12 +304,16 @@ function validateAll() {
   return { ok: true, ...collectInputs() };
 }
 
+const REQUEST_TIMEOUT_MS = 20000;
+
 async function submitPrediction(event) {
   event.preventDefault();
   const validation = validateAll();
   if (!validation.ok) return;
 
   setLoading(true);
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
     const response = await fetch("/api/v1/predict", {
       method: "POST",
@@ -319,6 +323,7 @@ async function submitPrediction(event) {
         chronological_age: validation.chronologicalAge,
         locale: currentLang(),
       }),
+      signal: controller.signal,
     });
     const payload = await response.json().catch(() => null);
     if (!response.ok) {
@@ -329,8 +334,9 @@ async function submitPrediction(event) {
     state.chronologicalAge = validation.chronologicalAge;
     renderResult(payload);
   } catch (error) {
-    showSummary([t("error.network")]);
+    showSummary([error?.name === "AbortError" ? t("error.timeout") : t("error.network")]);
   } finally {
+    window.clearTimeout(timeoutId);
     setLoading(false);
   }
 }
@@ -346,7 +352,7 @@ function handleApiError(status, payload) {
       if (field.key === "chronological_age") {
         setAgeError(message);
       } else {
-        const input = document.querySelector(`input[data-key="${field.key}"]`);
+        const input = fieldInputs().find((node) => node.dataset.key === field.key);
         if (input) {
           setFieldError(input, message);
         }
@@ -469,7 +475,7 @@ function setupForm() {
     document.body.append(link);
     link.click();
     link.remove();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
   });
 }
 

@@ -192,6 +192,20 @@ def test_selection_only_receives_training_fold_and_is_deterministic() -> None:
     assert set(keys1) <= set(CANDIDATES)
 
 
+def test_shared_lasso_result_matches_independent_selection() -> None:
+    from training.select_features import lasso_stability
+
+    X = pd.DataFrame(np.random.default_rng(42).random((30, len(CANDIDATES))), columns=CANDIDATES)
+    y = pd.Series(np.random.default_rng(43).normal(size=30))
+    keys_adhoc, _ = select_panel("lasso_stability", X, y, n_boot=5, seed=42)
+    keys_pfer, _ = select_panel("lasso_stability_pfer", X, y, n_boot=5, seed=42)
+    shared = lasso_stability(X, y, n_boot=5, seed=42)
+    shared_adhoc, _ = select_panel("lasso_stability", X, y, n_boot=5, seed=42, lasso_result=shared)
+    shared_pfer, _ = select_panel("lasso_stability_pfer", X, y, n_boot=5, seed=42, lasso_result=shared)
+    assert shared_adhoc == keys_adhoc
+    assert shared_pfer == keys_pfer
+
+
 @pytest.mark.parametrize(
     "kind",
     ["lasso_stability", "elasticnet_stability", "correlation_pruned_lasso_stability", "correlation_pruned_elasticnet_stability"],

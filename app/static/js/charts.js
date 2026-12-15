@@ -45,7 +45,11 @@ export function renderGauge(svg, { age, lower, upper, ageMin, ageMax }) {
 
   svg.setAttribute(
     "aria-label",
-    `Estimated immune age ${Number(age).toFixed(1)} years; 80% interval ${Number(lower).toFixed(1)} to ${Number(upper).toFixed(1)} years.`
+    t("chart.gaugeLabel", {
+      age: Number(age).toFixed(1),
+      lower: Number(lower).toFixed(1),
+      upper: Number(upper).toFixed(1),
+    })
   );
 
   svg.append(el("line", { x1: left, y1: trackY, x2: right, y2: trackY, class: "gauge-track" }));
@@ -83,7 +87,7 @@ export function renderGauge(svg, { age, lower, upper, ageMin, ageMax }) {
 export function renderWaterfall(container, contributions, baseValue, finalAge) {
   if (!container) return;
   container.replaceChildren();
-  const items = Array.isArray(contributions) ? contributions.slice(0, 10) : [];
+  const items = Array.isArray(contributions) ? contributions.slice() : [];
   if (!items.length) {
     container.append(html("p", "chart-note", t("narrative.none")));
     return;

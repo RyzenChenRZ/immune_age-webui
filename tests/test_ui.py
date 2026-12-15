@@ -19,6 +19,13 @@ def test_home_page_contains_form_and_result(client, bundle):
     assert 'id="model"' not in html
 
 
+def test_home_page_renders_current_panel_inputs(client, bundle):
+    html = client.get("/").text
+    assert html.count("data-key=") == len(bundle.features)
+    for feature in bundle.features:
+        assert f'data-key="{feature["key"]}"' in html
+
+
 def test_pages_do_not_use_inline_style_or_script(client):
     for path in ("/", "/model-card"):
         html = client.get(path).text
@@ -27,7 +34,7 @@ def test_pages_do_not_use_inline_style_or_script(client):
         assert not re.search(r"<script(?![^>]*src=)", html, re.I), path
 
 
-def test_model_card_has_metrics_and_figures(client):
+def test_model_card_has_metrics_and_figures(client, bundle):
     response = client.get("/model-card")
     assert response.status_code == 200
     html = response.text
@@ -36,6 +43,10 @@ def test_model_card_has_metrics_and_figures(client):
     assert "MAE" in html and "R²" in html
     assert 'id="method"' in html
     assert 'id="faq"' in html
+    for feature in bundle.features:
+        assert feature["label_zh"] in html
+        assert feature["label_en"] in html
+    assert "否则保留原面板" not in html
 
 
 def test_bilingual_markup(client):

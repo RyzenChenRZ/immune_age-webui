@@ -21,3 +21,29 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t immune-age:test .
+      - name: Smoke test container
+        run: |
+          set -euo pipefail
+          docker run -d --name immune-age-test -p 127.0.0.1:8000:8000 immune-age:test
+          trap 'docker rm -f immune-age-test >/dev/null 2>&1 || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/readyz >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8000/readyz
+          curl -fsS -X POST http://127.0.0.1:8000/api/v1/predict \
+            -H 'Content-Type: application/json' \
+            -d @tests/fixtures/demo_request.json > /tmp/prediction.json
+          python3 - <<'PY'
+          import json
+          import urllib.request
+
+          meta = json.load(urllib.request.urlopen("http://127.0.0.1:8000/api/v1/meta"))
+          with open("/tmp/prediction.json", encoding="utf-8") as handle:
+              result = json.load(handle)
+          assert len(result["contributions"]) == len(meta["features"])
+          assert result["model"]["version"] == meta["model"]["version"]
+          print("container smoke OK:", result["prediction"]["age"])
+          PY
