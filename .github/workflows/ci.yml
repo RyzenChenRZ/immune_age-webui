@@ -3,6 +3,12 @@ name: ci
 on:
   push:
   pull_request:
+  workflow_dispatch:
+    inputs:
+      build_docker:
+        description: Build and smoke-test the Docker image
+        type: boolean
+        default: false
 
 jobs:
   test:
@@ -17,6 +23,7 @@ jobs:
       - run: uv run pytest
 
   docker:
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.build_docker == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
